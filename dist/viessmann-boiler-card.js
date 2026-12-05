@@ -556,7 +556,7 @@ function Pe(e) {
 	}), t;
 }
 // package.json
-var Fe = "0.3.0", Ie = "viessmann-boiler-card", Le = "viessmann-boiler-card-editor", Re = "viessmann-boiler-usage", ze = Fe.replace(/\.0$/, ""), Be = new URL(
+var Fe = "0.4.0", Ie = "viessmann-boiler-card", Le = "viessmann-boiler-card-editor", Re = "viessmann-boiler-usage", ze = Fe.replace(/\.0$/, ""), Be = new URL(
 	/* @vite-ignore */
 	"viessmann-boiler-card/",
 	import.meta.url
@@ -1845,9 +1845,9 @@ function Bn(e, t, n) {
 		returnEstimated: !0
 	};
 	for (let e of d.filter((e) => e.separated)) {
-		let t = !e.zones.length || e.zones.some((e) => e.calling);
-		f[`circuit${e.circuit}`] = Vn(e.pumpOn && t, e.supplyC, null, Rn), e.zones.forEach((t, n) => {
-			f[`circuit${e.circuit}.zone${n}`] = Vn(e.pumpOn && t.calling, e.supplyC, null, Rn);
+		let t = e.zones.length ? e.zones.some((e) => e.calling) : e.pumpOn;
+		f[`circuit${e.circuit}`] = Vn(t, e.supplyC, null, Rn), e.zones.forEach((t, n) => {
+			f[`circuit${e.circuit}.zone${n}`] = Vn(t.calling, e.supplyC, null, Rn);
 		});
 	}
 	return f.tap = {
