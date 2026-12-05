@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeHass } from "../dev/fake-hass";
-import { BOILER_DEVICE, buildFixture, DEV_CONFIG } from "../dev/fixtures";
+import { BOILER_DEVICE, buildFixture, DEV_CONFIG, ENTITY as E } from "../dev/fixtures";
 import { SCENARIOS } from "../dev/scenarios";
 import { evaluateSystem } from "../src/system/state";
 import { discoverViCare } from "../src/vicare/discovery";
@@ -36,6 +36,18 @@ describe("evaluateSystem", () => {
     expect(st.loops["circuit2.zone0"].flowing).toBe(false); // Garage
     expect(st.loops.circuit2.returnEstimated).toBe(true);
     expect(st.loops.circuit2.returnC).toBeCloseTo(35, 6);
+  });
+
+  it("flows the radiant loop while zones call, even with its pump reported off", () => {
+    const fake = new FakeHass();
+    SCENARIOS.zones.apply(fake);
+    fake.set(E.pump2, "off");
+    const hass = fake.snapshot();
+    const st = evaluateSystem(hass, discoverViCare(hass, BOILER_DEVICE, buildFixture().registry), DEV_CONFIG);
+    expect(st.circuits.find((c) => c.circuit === 2)?.pumpOn).toBe(false);
+    expect(st.loops.circuit2.flowing).toBe(true);
+    expect(st.loops["circuit2.zone1"].flowing).toBe(true); // Den
+    expect(st.loops["circuit2.zone0"].flowing).toBe(false); // Garage
   });
 
   it("flows the tank loop while charging", () => {

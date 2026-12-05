@@ -38,11 +38,11 @@ The owner's system provides the default layout, the test data and the first targ
 |---|---|---|---|
 | Heating loop (circuit 1, "Boiler Loop") | boiler top → BOILER pump (warm, top of the loop) → heat exchanger, boiler side → out of its bottom (cooler) → straight back to the boiler | circuit 1 pump is on | boiler temperature, circuit 1 supply |
 | Tank charging (DHW loop) | boiler → DHW pump (hot) → tank's upper coil connection → out of its lower connection (cooler) → back to the boiler, following Viessmann's Vitocell piping | DHW pump is on | boiler temperature → tank temperature |
-| Radiant loop (circuit 2, "Radiant Staple Up") | heat exchanger, radiant side → mixing valve → RADIANT pump → supply manifold → zone valves → zones → return manifold → back | circuit 2 pump is on **and** at least one zone is calling | circuit 2 supply |
+| Radiant loop (circuit 2, "Radiant Staple Up") | heat exchanger, radiant side → mixing valve → RADIANT pump → supply manifold → zone valves → zones → return manifold → back | at least one zone is calling (the circuit 2 pump, if no zones are set up) | circuit 2 supply |
 | Zone *n* (×7) | its manifold branch and zone valve | its Nest's `hvac_action` is `heating` | circuit 2 supply |
 
 - The heating loop and the DHW loop are separate loops through the boiler. They share no header or tees, so the diagram gives the boiler its own pair of connections for each.
-- ViCare reports the RADIANT pump as on even when no zone is calling, so zone calls decide whether the radiant loop flows.
+- ViCare's RADIANT pump state doesn't follow the zones: it reads on when no zone is calling, and can read off while zones call. So zone calls alone decide whether the radiant loop flows; the pump state is used only when no zones are set up.
 - ViCare also reports a house hot water recirculation pump as on. This install has no such loop, so it's hidden. The card still supports one for other installs.
 - One Nest also controls cooling. It's assumed to run a separate AC and isn't drawn.
 - Return temperatures aren't measured. Return pipes are tinted cooler, with no number shown, unless extra sensors are configured.

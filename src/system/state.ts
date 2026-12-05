@@ -111,11 +111,13 @@ export function evaluateSystem(hass: HomeAssistant, vicare: ViCareEntities, conf
     returnEstimated: true,
   };
   for (const c of circuits.filter((c) => c.separated)) {
-    // The circuit pump can report "on" with every zone valve closed; zone calls gate the flow.
-    const anyCall = c.zones.length ? c.zones.some((z) => z.calling) : true;
-    loops[`circuit${c.circuit}`] = withReturn(c.pumpOn && anyCall, c.supplyC, null, RADIANT_LOOP_DELTA_C);
+    // ViCare's pump state doesn't track the zones: it can read "on" with every
+    // zone valve closed, and "off" (or be missing) while zones call. With zones
+    // configured, the zone calls alone decide the flow; without them, the pump does.
+    const flowing = c.zones.length ? c.zones.some((z) => z.calling) : c.pumpOn;
+    loops[`circuit${c.circuit}`] = withReturn(flowing, c.supplyC, null, RADIANT_LOOP_DELTA_C);
     c.zones.forEach((z, i) => {
-      loops[`circuit${c.circuit}.zone${i}`] = withReturn(c.pumpOn && z.calling, c.supplyC, null, RADIANT_LOOP_DELTA_C);
+      loops[`circuit${c.circuit}.zone${i}`] = withReturn(z.calling, c.supplyC, null, RADIANT_LOOP_DELTA_C);
     });
   }
   loops.tap = { flowing: false, supplyC: tank.c, returnC: COLD_MAINS_C, returnEstimated: true };
